@@ -9,6 +9,7 @@ const ACTION_LABELS = {
   login:                 'Login',
   logout:                'Logout',
   create_workspace:      'Created workspace',
+  rename_workspace:      'Renamed workspace',
   delete_workspace:      'Deleted workspace',
   save_review:           'Saved review',
   reset_review:          'Reset review',
@@ -271,7 +272,7 @@ export function UserManager() {
 // Activity logs panel  (with filters)
 // -------------------------------------------------------
 const FILTER_ACTIONS = [
-  '', 'login', 'logout', 'create_workspace', 'delete_workspace',
+  '', 'login', 'logout', 'create_workspace', 'rename_workspace', 'delete_workspace',
   'save_review', 'reset_review', 'edit_selection', 'export',
   'admin_create_user', 'admin_update_user', 'admin_assign_workspace',
 ];

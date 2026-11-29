@@ -2,6 +2,8 @@
 
 import SearchInput from '@/src/components/SearchInput';
 import StudentList from '@/src/components/StudentList';
+import WorkspaceNameEditor from '@/src/components/WorkspaceNameEditor';
+import { useAuth } from '@/src/context/AuthContext';
 import { useWorkspaceContext } from '@/src/context/WorkspaceContext';
 import useDebouncedValue from '@/src/hooks/useDebouncedValue';
 import { exportOnPaperData, exportReconciliationReport } from '@/src/utils/excel';
@@ -22,11 +24,14 @@ const EMPTY_SUMMARY = {
 export default function WorkspacePage() {
   const { id } = useParams();
   const router = useRouter();
+  const { user } = useAuth();
   const { workspaces, actions, isHydrated } = useWorkspaceContext();
   const [isExporting, setIsExporting] = useState(false);
   const [isExportingOnPaper, setIsExportingOnPaper] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
   const [highlightedRowId, setHighlightedRowId] = useState(null);
   const searchInputRef = useRef(null);
+  const isAdmin = user?.role === 'admin';
 
   const workspace = useMemo(
     () => workspaces.find((w) => w.id === id) ?? null,
@@ -182,8 +187,27 @@ export default function WorkspacePage() {
     <main className="mx-auto max-w-[1500px] px-4 pb-8 pt-5 sm:px-6 lg:px-8">
       {/* Title + export */}
       <div className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-bold text-ink">{workspace.name}</h1>
+        <div className="min-w-0 flex-1">
+          {isEditingName ? (
+            <WorkspaceNameEditor
+              name={workspace.name}
+              onSave={(nextName) => actions.renameWorkspace(workspace.id, nextName)}
+              onCancel={() => setIsEditingName(false)}
+            />
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-bold text-ink">{workspace.name}</h1>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditingName(true)}
+                  className="rounded-[8px] border border-line bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+                >
+                  Rename
+                </button>
+              )}
+            </div>
+          )}
           {workspace.fileName ? (
             <p className="mt-0.5 text-xs text-muted">{workspace.fileName}</p>
           ) : null}

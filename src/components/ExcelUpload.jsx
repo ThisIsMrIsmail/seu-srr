@@ -108,6 +108,25 @@ export default function ExcelUpload({ onFileSelect, isLoading, fileName, error }
             {error}
           </p>
         ) : null}
+
+        <div className="mt-4 rounded-[10px] border border-teal-200 bg-teal-50/70 px-4 py-3 text-xs leading-5 text-slate-700">
+          <p className="font-semibold text-teal-900">Where to download from UMS:</p>
+          <p className="mt-0.5">
+            In SEU UMS, open{' '}
+            <span className="font-semibold text-ink">
+              Academic Advisor → Reports → Subjects Intersection
+            </span>{' '}
+            and click <span className="font-semibold text-ink">Export to Excel</span>.
+          </p>
+          <a
+            href="https://ums.seu.edu.eg/academic-advisors/subjects-intersection"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1.5 inline-flex items-center gap-1 font-semibold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-800"
+          >
+            Open UMS Subjects Intersection ↗
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -1,12 +1,13 @@
 'use client';
 
 import ExcelUpload from '@/src/components/ExcelUpload';
+import WorkspaceNameEditor from '@/src/components/WorkspaceNameEditor';
 import { useAuth } from '@/src/context/AuthContext';
 import { useWorkspaceContext } from '@/src/context/WorkspaceContext';
 import { useExcelParser } from '@/src/hooks/useExcelParser';
 import { buildWorkspaceSummary } from '@/src/utils/reconciliation';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 function formatDate(value) {
   const date = new Date(value);
@@ -20,6 +21,7 @@ export default function HomePage() {
   const { isParsing, error, pendingFileName, parseFile } = useExcelParser();
   const router = useRouter();
   const wasParsing = useRef(false);
+  const [editingWorkspaceId, setEditingWorkspaceId] = useState(null);
   const isAdmin = user?.role === 'admin';
 
   // Navigate to newly created workspace after upload completes
@@ -107,9 +109,17 @@ export default function HomePage() {
                   <div key={workspace.id} className="card p-4">
                     <div className="flex items-start gap-4">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-base font-semibold text-ink">
-                          {workspace.name}
-                        </p>
+                        {editingWorkspaceId === workspace.id ? (
+                          <WorkspaceNameEditor
+                            name={workspace.name}
+                            onSave={(nextName) => actions.renameWorkspace(workspace.id, nextName)}
+                            onCancel={() => setEditingWorkspaceId(null)}
+                          />
+                        ) : (
+                          <p className="truncate text-base font-semibold text-ink">
+                            {workspace.name}
+                          </p>
+                        )}
                         <p className="mt-0.5 text-sm text-muted">
                           {workspace.fileName || 'Uploaded workbook'}
                         </p>
@@ -130,6 +140,15 @@ export default function HomePage() {
                         >
                           Open
                         </button>
+                        {isAdmin && editingWorkspaceId !== workspace.id && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingWorkspaceId(workspace.id)}
+                            className="btn-secondary px-3 py-1.5 text-xs"
+                          >
+                            Rename
+                          </button>
+                        )}
                         {isAdmin && (
                           <button
                             type="button"

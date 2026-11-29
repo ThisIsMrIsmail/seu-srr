@@ -80,6 +80,50 @@ export async function GET(request, { params }) {
 }
 
 // -------------------------------------------------------
+// PATCH /api/workspaces/[id]
+// Admin-only: rename a workspace.
+// -------------------------------------------------------
+export async function PATCH(request, { params }) {
+  const userId   = Number(request.headers.get('x-user-id'));
+  const username = request.headers.get('x-username') ?? '';
+  const role     = request.headers.get('x-user-role') ?? 'user';
+  const { id }   = await params;
+
+  if (role !== 'admin') {
+    return NextResponse.json({ error: 'Only admins can rename workspaces.' }, { status: 403 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const nextName = String(body?.name ?? '').trim().slice(0, 255);
+
+  if (!nextName) {
+    return NextResponse.json({ error: 'Workspace name is required.' }, { status: 400 });
+  }
+
+  const [check] = await pool.query('SELECT id, name FROM workspaces WHERE id = ?', [id]);
+  if (!check[0]) {
+    return NextResponse.json({ error: 'Workspace not found.' }, { status: 404 });
+  }
+
+  const previousName = check[0].name;
+  await pool.query('UPDATE workspaces SET name = ?, updated_at = NOW() WHERE id = ?', [nextName, id]);
+
+  const [updatedRows] = await pool.query('SELECT updated_at FROM workspaces WHERE id = ?', [id]);
+  const updatedAt = updatedRows[0]?.updated_at
+    ? new Date(updatedRows[0].updated_at).toISOString()
+    : new Date().toISOString();
+
+  if (previousName !== nextName) {
+    await createLog(userId, username, 'rename_workspace', {
+      workspaceId: id,
+      details: { previousName, newName: nextName },
+    });
+  }
+
+  return NextResponse.json({ ok: true, id, name: nextName, updatedAt });
+}
+
+// -------------------------------------------------------
 // DELETE /api/workspaces/[id]
 // Admin-only.
 // -------------------------------------------------------

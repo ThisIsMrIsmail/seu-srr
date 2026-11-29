@@ -159,6 +159,13 @@ function workspaceReducer(state, action) {
       };
     }
 
+    case 'RENAME_WORKSPACE':
+      return updateWorkspace(state, action.payload.workspaceId, (workspace) => ({
+        ...workspace,
+        name: action.payload.name,
+        updatedAt: action.payload.updatedAt ?? new Date().toISOString(),
+      }));
+
     case 'SET_SEARCH_QUERY':
       return updateWorkspace(
         state,
@@ -329,6 +336,39 @@ export function WorkspaceProvider({ children }) {
         fetch(`/api/workspaces/${workspaceId}`, { method: 'DELETE' }).catch(() =>
           setPersistenceError('Failed to delete workspace from the database.'),
         );
+      },
+
+      async renameWorkspace(workspaceId, name) {
+        const trimmedName = String(name ?? '').trim().slice(0, 255);
+        if (!trimmedName) {
+          return { ok: false, error: 'Workspace name is required.' };
+        }
+
+        try {
+          const res = await fetch(`/api/workspaces/${workspaceId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: trimmedName }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            return { ok: false, error: data.error ?? 'Failed to rename workspace.' };
+          }
+          setPersistenceError('');
+          dispatch({
+            type: 'RENAME_WORKSPACE',
+            payload: {
+              workspaceId,
+              name: data.name ?? trimmedName,
+              updatedAt: data.updatedAt,
+            },
+          });
+          return { ok: true, name: data.name ?? trimmedName };
+        } catch {
+          const message = 'Failed to rename workspace in the database.';
+          setPersistenceError(message);
+          return { ok: false, error: message };
+        }
       },
 
       setSearchQuery(workspaceId, query) {
