@@ -1,5 +1,6 @@
 'use client';
 
+import AddStudentModal from '@/src/components/AddStudentModal';
 import SearchInput from '@/src/components/SearchInput';
 import StudentList from '@/src/components/StudentList';
 import WorkspaceNameEditor from '@/src/components/WorkspaceNameEditor';
@@ -29,6 +30,7 @@ export default function WorkspacePage() {
   const [isExporting, setIsExporting] = useState(false);
   const [isExportingOnPaper, setIsExportingOnPaper] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
+  const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
   const [highlightedRowId, setHighlightedRowId] = useState(null);
   const searchInputRef = useRef(null);
   const isAdmin = user?.role === 'admin';
@@ -212,7 +214,14 @@ export default function WorkspacePage() {
             <p className="mt-0.5 text-xs text-muted">{workspace.fileName}</p>
           ) : null}
         </div>
-        <div className="flex flex-shrink-0 gap-2">
+        <div className="flex flex-shrink-0 flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setIsAddStudentOpen(true)}
+            className="btn-primary"
+          >
+            + Add Student
+          </button>
           <button
             type="button"
             onClick={handleExportOnPaper}
@@ -281,6 +290,16 @@ export default function WorkspacePage() {
         }}
         onHighlightStudent={setHighlightedRowId}
         reconciliationByRowId={reconciliationByRowId}
+      />
+
+      <AddStudentModal
+        isOpen={isAddStudentOpen}
+        subjectColumns={workspace.subjectColumns ?? []}
+        onClose={() => setIsAddStudentOpen(false)}
+        onSubmit={async (payload) => {
+          const added = await actions.addPaperStudent(workspace.id, payload);
+          setHighlightedRowId(added.rowId);
+        }}
       />
     </main>
   );

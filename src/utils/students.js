@@ -239,6 +239,32 @@ function getCourseOrderRank(subject) {
 }
 
 /**
+ * Builds a student record for a student added manually on paper (not in system).
+ */
+export function buildPaperOnlyStudentRecord({ rowId, id, name_en = '', name_ar = '' }, subjectColumns = []) {
+  const columnOrder = [
+    { key: 'id', isFixed: true, displayName: 'Student ID' },
+    { key: 'name_en', isFixed: true, displayName: 'Name' },
+    { key: 'name_ar', isFixed: true, displayName: 'Arabic Name' },
+    ...subjectColumns.map((subject) => ({
+      key: subject.key,
+      index: subject.index,
+      isFixed: false,
+      displayName: subject.displayName,
+      topLabel: subject.topLabel,
+      bottomLabel: subject.bottomLabel,
+    })),
+  ];
+
+  const record = buildStudentRecord({ id, name_en, name_ar }, columnOrder, 0);
+  return {
+    ...record,
+    rowId: String(rowId),
+    isPaperOnly: true,
+  };
+}
+
+/**
  * Orders subject columns according to the preferred registration checklist order,
  * placing any remaining courses at the end in their original relative order.
  */

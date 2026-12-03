@@ -109,6 +109,11 @@ export default function StudentCard({
         <div className="min-w-0">
           <p className="font-mono text-xs font-semibold text-muted">
             <HighlightedText text={student.id} query={query} />
+            {student.isPaperOnly ? (
+              <span className="ml-2 rounded-[8px] bg-amber-100 px-2 py-0.5 font-sans text-[11px] font-semibold text-amber-700">
+                Added on paper (not in system)
+              </span>
+            ) : null}
           </p>
           <p className="mt-0.5 text-base font-bold text-ink">
             <HighlightedText text={getStudentDisplayName(student)} query={query} />

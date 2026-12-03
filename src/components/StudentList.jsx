@@ -224,9 +224,16 @@ export default function StudentList({
               </span>
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-ink">
-                  <HighlightedText text={getStudentDisplayName(student)} query={query} />
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-sm font-medium text-ink">
+                    <HighlightedText text={getStudentDisplayName(student)} query={query} />
+                  </p>
+                  {student.isPaperOnly ? (
+                    <span className="flex-shrink-0 rounded-[8px] bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                      Not in Sys
+                    </span>
+                  ) : null}
+                </div>
                 {getStudentSecondaryName(student) ? (
                   <p className="truncate text-xs text-muted font-arabic" dir="rtl">
                     <HighlightedText text={getStudentSecondaryName(student)} query={query} />

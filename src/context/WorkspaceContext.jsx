@@ -256,6 +256,19 @@ function workspaceReducer(state, action) {
         return touchWorkspace(workspace, { manualSelections: nextManualSelections });
       });
 
+    case 'ADD_PAPER_STUDENT':
+      return updateWorkspace(state, action.payload.workspaceId, (workspace) => {
+        const { student, manualSelection } = action.payload;
+        return touchWorkspace(workspace, {
+          students: [...workspace.students, student],
+          selectedStudentRowId: student.rowId,
+          manualSelections: {
+            ...workspace.manualSelections,
+            [student.rowId]: manualSelection,
+          },
+        });
+      });
+
     case 'MERGE_WORKSPACE':
       // Replace shallow workspace data with fully-loaded data while
       // preserving transient UI state (search query, selected student).
@@ -503,6 +516,30 @@ export function WorkspaceProvider({ children }) {
         } catch {
           // Silent fail — workspace page handles the empty state
         }
+      },
+
+      async addPaperStudent(workspaceId, { id, name_en, name_ar, selectedCourseKeys }) {
+        const res = await fetch(`/api/workspaces/${workspaceId}/students`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name_en, name_ar, selectedCourseKeys }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to add student.');
+        }
+
+        dispatch({
+          type: 'ADD_PAPER_STUDENT',
+          payload: {
+            workspaceId,
+            student: data.student,
+            manualSelection: data.manualSelection,
+          },
+        });
+
+        return data.student;
       },
     }),
     [],
