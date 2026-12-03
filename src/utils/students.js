@@ -200,3 +200,59 @@ export function getStudentSecondaryName(student) {
 
   return secondaryName;
 }
+
+const PREFERRED_COURSE_PATTERNS = [
+  (name) =>
+    name === 'computer programming for ai/ds 1' ||
+    name === 'computer programming for ai/ds i' ||
+    name === 'computer programming for ai' ||
+    name === 'computer programming for ai 1' ||
+    name === 'computer programming for ai i' ||
+    name.startsWith('computer programming for ai'),
+  (name) =>
+    name === 'math 1' ||
+    name === 'math i' ||
+    name === 'mathematics 1' ||
+    name === 'mathematics i',
+  (name) =>
+    name === 'network and communication technology' ||
+    name === 'networks and communications technologies' ||
+    name === 'network and communications technology' ||
+    name === 'networks and communication technology' ||
+    name === 'networks and communications technology',
+  (name) => name === 'physics 1' || name === 'physics i',
+  (name) => name === 'arabic' || name === 'arabic language',
+  (name) => name === 'the character of egypt' || name === 'character of egypt',
+  (name) => name === 'math 0' || name === 'mathematics 0',
+  (name) => name === 'physics 0',
+  (name) => name === 'german 0',
+  (name) => name === 'computer 0',
+  (name) => name === 'english 0',
+];
+
+function normalizeCourseOrderName(value) {
+  return normalizeValue(value)
+    .replace(/[.\s]+$/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function getCourseOrderRank(subject) {
+  const normalized = normalizeCourseOrderName(subject?.displayName || subject?.bottomLabel || subject?.topLabel);
+  const index = PREFERRED_COURSE_PATTERNS.findIndex((matcher) => matcher(normalized));
+  return index === -1 ? PREFERRED_COURSE_PATTERNS.length : index;
+}
+
+/**
+ * Orders subject columns according to the preferred registration checklist order,
+ * placing any remaining courses at the end in their original relative order.
+ */
+export function sortSubjectColumns(subjectColumns = []) {
+  return subjectColumns
+    .map((subject, originalIndex) => ({
+      subject,
+      originalIndex,
+      rank: getCourseOrderRank(subject),
+    }))
+    .sort((a, b) => a.rank - b.rank || a.originalIndex - b.originalIndex)
+    .map((entry) => entry.subject);
+}

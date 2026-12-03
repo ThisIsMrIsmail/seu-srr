@@ -1,4 +1,4 @@
-import { getStudentDisplayName, getStudentSecondaryName } from '../utils/students';
+import { getStudentDisplayName, getStudentSecondaryName, sortSubjectColumns } from '../utils/students';
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -64,6 +64,7 @@ export default function StudentCard({
   }
 
   const manualKeySet = new Set(reconciliation?.manualSelection.selectedCourseKeys ?? []);
+  const orderedSubjects = sortSubjectColumns(subjectColumns);
 
   return (
     <article ref={panelRef} className="card p-4" tabIndex={-1}>
@@ -134,12 +135,12 @@ export default function StudentCard({
         <div className="flex items-center justify-between border-b border-line px-3 py-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Paper Registration Checklist</p>
           <span className="rounded-[10px] bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700">
-            {subjectColumns.length} courses
+            {orderedSubjects.length} courses
           </span>
         </div>
 
         <div className="divide-y divide-line">
-          {subjectColumns.map((subject, index) => {
+          {orderedSubjects.map((subject, index) => {
             const isSystemSelected = student.subjectFlags[subject.key] === 1;
             const isManualSelected = manualKeySet.has(subject.key);
             const isPaperOnly = reconciliation?.isReviewed && isManualSelected && !isSystemSelected;
