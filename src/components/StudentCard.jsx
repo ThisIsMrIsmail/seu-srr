@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { getStudentDisplayName, getStudentSecondaryName, sortSubjectColumns } from '../utils/students';
 
 function escapeRegExp(value) {
@@ -52,8 +53,16 @@ export default function StudentCard({
   subjectColumns,
   reconciliation,
   onToggleCourse,
+  onSetCourses,
   checkboxRefs,
 }) {
+  const lastClickedIndexRef = useRef(null);
+  const shiftKeyRef = useRef(false);
+
+  useEffect(() => {
+    lastClickedIndexRef.current = null;
+  }, [student?.rowId]);
+
   if (!student) {
     return (
       <article ref={panelRef} className="card p-5" tabIndex={-1}>
@@ -65,6 +74,33 @@ export default function StudentCard({
 
   const manualKeySet = new Set(reconciliation?.manualSelection.selectedCourseKeys ?? []);
   const orderedSubjects = sortSubjectColumns(subjectColumns);
+
+  const handleCourseChange = (index, subjectKey, isCurrentlySelected) => {
+    const isShift = shiftKeyRef.current;
+    shiftKeyRef.current = false;
+
+    if (isShift && lastClickedIndexRef.current !== null && lastClickedIndexRef.current !== index) {
+      const start = Math.min(lastClickedIndexRef.current, index);
+      const end = Math.max(lastClickedIndexRef.current, index);
+      const rangeKeys = orderedSubjects.slice(start, end + 1).map((item) => item.key);
+      const shouldSelect = !isCurrentlySelected;
+
+      if (onSetCourses) {
+        onSetCourses(rangeKeys, shouldSelect);
+      } else {
+        rangeKeys.forEach((key) => {
+          const isKeySelected = manualKeySet.has(key);
+          if (isKeySelected !== shouldSelect) {
+            onToggleCourse(key);
+          }
+        });
+      }
+    } else {
+      onToggleCourse(subjectKey);
+    }
+
+    lastClickedIndexRef.current = index;
+  };
 
   return (
     <article ref={panelRef} className="card p-4" tabIndex={-1}>
@@ -149,8 +185,11 @@ export default function StudentCard({
             return (
               <label
                 key={subject.key}
+                onClick={(event) => {
+                  shiftKeyRef.current = event.shiftKey;
+                }}
                 className={[
-                  'flex cursor-pointer items-center gap-3 px-3 py-2 transition duration-100',
+                  'flex cursor-pointer select-none items-center gap-3 px-3 py-2 transition duration-100',
                   isPaperOnly
                     ? 'bg-amber-50'
                     : isSystemOnly
@@ -166,7 +205,12 @@ export default function StudentCard({
                   }}
                   type="checkbox"
                   checked={isManualSelected}
-                  onChange={() => onToggleCourse(subject.key)}
+                  onKeyDown={(event) => {
+                    if (event.key === ' ') {
+                      shiftKeyRef.current = event.shiftKey;
+                    }
+                  }}
+                  onChange={() => handleCourseChange(index, subject.key, isManualSelected)}
                   tabIndex={-1}
                   data-course-toggle="true"
                   className="h-4 w-4 flex-shrink-0 rounded border-slate-300 text-teal-600 focus:ring-2 focus:ring-teal-500"

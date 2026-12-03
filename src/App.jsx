@@ -266,6 +266,17 @@ function AppShell() {
     [actions, activeStudent, activeWorkspace],
   );
 
+  const handleSetCourses = useCallback(
+    (courseKeys, shouldSelect) => {
+      if (!activeWorkspace || !activeStudent) {
+        return;
+      }
+
+      actions.setManualCourses(activeWorkspace.id, activeStudent.rowId, courseKeys, shouldSelect);
+    },
+    [actions, activeStudent, activeWorkspace],
+  );
+
   const handleSaveCurrent = useCallback(() => {
     if (!activeWorkspace || !activeStudent) {
       return;
@@ -568,6 +579,7 @@ function AppShell() {
                 subjectColumns={activeWorkspace?.subjectColumns ?? []}
                 reconciliation={activeReconciliation}
                 onToggleCourse={handleToggleCourse}
+                onSetCourses={handleSetCourses}
                 checkboxRefs={courseCheckboxRefs}
               />
             </div>

@@ -86,6 +86,14 @@ export default function StudentDetailPage() {
     [actions, student, workspace],
   );
 
+  const handleSetCourses = useCallback(
+    (courseKeys, shouldSelect) => {
+      if (!workspace || !student) return;
+      actions.setManualCourses(workspace.id, student.rowId, courseKeys, shouldSelect);
+    },
+    [actions, student, workspace],
+  );
+
   const handleSave = useCallback(() => {
     if (!workspace || !student) return;
     actions.saveStudentReview(workspace.id, student.rowId);
@@ -216,6 +224,7 @@ export default function StudentDetailPage() {
         subjectColumns={workspace.subjectColumns ?? []}
         reconciliation={reconciliation}
         onToggleCourse={handleToggleCourse}
+        onSetCourses={handleSetCourses}
         checkboxRefs={courseCheckboxRefs}
       />
 

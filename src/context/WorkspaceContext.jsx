@@ -206,6 +206,27 @@ function workspaceReducer(state, action) {
         });
       });
 
+    case 'SET_MANUAL_COURSES':
+      return updateWorkspace(state, action.payload.workspaceId, (workspace) => {
+        const currentSelection = workspace.manualSelections[action.payload.rowId] ?? {
+          selectedCourseKeys: [],
+          reviewedAt: null,
+          lastEditedAt: null,
+        };
+
+        return touchWorkspace(workspace, {
+          selectedStudentRowId: action.payload.rowId,
+          manualSelections: {
+            ...workspace.manualSelections,
+            [action.payload.rowId]: {
+              ...currentSelection,
+              selectedCourseKeys: action.payload.selectedCourseKeys,
+              lastEditedAt: action.payload.lastEditedAt ?? new Date().toISOString(),
+            },
+          },
+        });
+      });
+
     case 'SAVE_STUDENT_REVIEW':
       return updateWorkspace(state, action.payload.workspaceId, (workspace) => {
         const currentSelection = workspace.manualSelections[action.payload.rowId] ?? {
@@ -392,6 +413,36 @@ export function WorkspaceProvider({ children }) {
         const now = new Date().toISOString();
 
         dispatch({ type: 'TOGGLE_MANUAL_COURSE', payload: { workspaceId, rowId, courseKey } });
+
+        fetch(`/api/workspaces/${workspaceId}/manual-selections`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rowId,
+            selectedCourseKeys: newKeys,
+            reviewedAt:         currentSel.reviewedAt,
+            lastEditedAt:       now,
+          }),
+        }).catch(() => setPersistenceError('Failed to save course selection.'));
+      },
+
+      setManualCourses(workspaceId, rowId, courseKeys, shouldSelect) {
+        const workspace = stateRef.current.workspaces.find((w) => w.id === workspaceId);
+        const currentSel = workspace?.manualSelections?.[rowId] ?? {
+          selectedCourseKeys: [],
+          reviewedAt: null,
+          lastEditedAt: null,
+        };
+        const targetSet = new Set(courseKeys);
+        const newKeys = shouldSelect
+          ? Array.from(new Set([...currentSel.selectedCourseKeys, ...courseKeys]))
+          : currentSel.selectedCourseKeys.filter((k) => !targetSet.has(k));
+        const now = new Date().toISOString();
+
+        dispatch({
+          type: 'SET_MANUAL_COURSES',
+          payload: { workspaceId, rowId, selectedCourseKeys: newKeys, lastEditedAt: now },
+        });
 
         fetch(`/api/workspaces/${workspaceId}/manual-selections`, {
           method: 'PUT',
