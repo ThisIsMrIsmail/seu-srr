@@ -73,7 +73,13 @@ export function toRegistrationFlag(value) {
   }
 
   const normalized = normalizeValue(value);
-  if (normalized === '1' || normalized === 'true' || normalized === 'yes') {
+  if (
+    normalized === '1' ||
+    normalized === 'true' ||
+    normalized === 'yes' ||
+    normalized === 'reg' ||
+    normalized === 'registered'
+  ) {
     return 1;
   }
 
