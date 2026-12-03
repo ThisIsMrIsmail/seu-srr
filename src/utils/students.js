@@ -209,25 +209,21 @@ const PREFERRED_COURSE_PATTERNS = [
     name === 'computer programming for ai 1' ||
     name === 'computer programming for ai i' ||
     name.startsWith('computer programming for ai'),
-  (name) =>
-    name === 'math 1' ||
-    name === 'math i' ||
-    name === 'mathematics 1' ||
-    name === 'mathematics i',
+  (name) => /^(math|mathematics)\s*(1|i)\b/.test(name),
   (name) =>
     name === 'network and communication technology' ||
     name === 'networks and communications technologies' ||
     name === 'network and communications technology' ||
     name === 'networks and communication technology' ||
     name === 'networks and communications technology',
-  (name) => name === 'physics 1' || name === 'physics i',
-  (name) => name === 'arabic' || name === 'arabic language',
+  (name) => /^physics\s*(1|i)\b/.test(name),
+  (name) => /^arabic\b/.test(name),
   (name) => name === 'the character of egypt' || name === 'character of egypt',
-  (name) => name === 'math 0' || name === 'mathematics 0',
-  (name) => name === 'physics 0',
-  (name) => name === 'german 0',
-  (name) => name === 'computer 0',
-  (name) => name === 'english 0',
+  (name) => /^(math|mathematics)\s*\(?\s*0\s*\)?(?=$|\s)/.test(name),
+  (name) => /^physics\s*\(?\s*0\s*\)?(?=$|\s)/.test(name),
+  (name) => /^german\s*\(?\s*0\s*\)?(?=$|\s)/.test(name),
+  (name) => /^computer\s*\(?\s*0\s*\)?(?=$|\s)/.test(name),
+  (name) => /^english\s*\(?\s*0\s*\)?(?=$|\s)/.test(name),
 ];
 
 function normalizeCourseOrderName(value) {
